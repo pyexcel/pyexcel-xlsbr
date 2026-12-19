@@ -38,9 +38,13 @@ class XLSBBook(IReader):
         self._native_book = open_workbook(file_name)
         self._keywords = keywords
         self.content_array = []
-        for sheet_index, sheet_name in enumerate(self._native_book.sheets, 1):
-            sheet = self._native_book.get_sheet(sheet_index)
-            self.content_array.append(NamedContent(sheet_name, sheet))
+        try:
+            for sheet_index, sheet_name in enumerate(self._native_book.sheets, 1):
+                sheet = self._native_book.get_sheet(sheet_index)
+                self.content_array.append(NamedContent(sheet_name, sheet))
+        except Exception:
+            self.close()
+            raise
 
     def read_sheet(self, sheet_index):
         native_sheet = self.content_array[sheet_index].payload
@@ -48,4 +52,8 @@ class XLSBBook(IReader):
         return sheet
 
     def close(self):
-        self._native_book.close()
+        try:
+            for entry in self.content_array:
+                entry.payload.close()
+        finally:
+            self._native_book.close()

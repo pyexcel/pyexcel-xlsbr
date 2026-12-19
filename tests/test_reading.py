@@ -1,6 +1,6 @@
 import os
 
-from nose.tools import eq_
+from nose.tools import assert_raises, eq_
 from pyexcel_io._compact import OrderedDict
 
 from pyexcel_xlsbr import get_data
@@ -38,3 +38,13 @@ def test_reading():
     expected.update({"Sheet2": []})
     expected.update({"Sheet3": []})
     eq_(data, expected)
+
+
+def test_close_releases_all_worksheets():
+    from pyexcel_xlsbr.xlsbr import XLSBBook
+
+    book = XLSBBook(os.path.join("tests", "fixtures", "date_field.xlsb"), "xlsb")
+    book.close()
+    for entry in book.content_array:
+        with assert_raises(ValueError):
+            list(entry.payload.rows())
